@@ -1,0 +1,36 @@
+<!-- src/main/resources/templates/main.html -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои списки</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 40px auto; }
+        .top { display: flex; justify-content: space-between; align-items: center; }
+        .right-buttons { display: flex; gap: 10px; }
+        .list-card { border: 1px solid #ccc; border-radius: 6px; padding: 15px; margin: 10px 0; }
+        button { padding: 10px 15px; }
+    </style>
+</head>
+<body>
+<div class="top">
+    <h2>Мои списки</h2>
+    <div class="right-buttons">
+        <form th:action="@{/lists}" method="post" style="display:inline;">
+            <input type="text" name="title" placeholder="Название списка" required style="width: 150px; padding: 5px; display: inline-block;">
+            <button type="submit" style="display: inline-block;">Создать список</button>
+        </form>
+        <a href="/logout"><button>Выйти</button></a>
+    </div>
+</div>
+
+<div th:if="${lists.empty}">
+    <p>У вас пока нет списков. Создайте первый!</p>
+</div>
+<div th:each="list : ${lists}" class="list-card">
+    <h3 th:text="${list.title}"></h3>
+    <p>Задач: <span th:text="${list.children.size()}">0</span></p>
+    <a th:href="@{/lists/{id}(id=${list.id})}"><button>Открыть</button></a>
+</div>
+</body>
+</html>

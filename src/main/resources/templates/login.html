@@ -1,0 +1,30 @@
+<!-- src/main/resources/templates/login.html -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход</title>
+    <style>
+        body { font-family: Arial; max-width: 500px; margin: 40px auto; }
+        .box { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+<h2>Вход в систему</h2>
+<div class="box">
+    <form th:action="@{/login}" method="post">
+        <input type="text" name="username" placeholder="Логин" required>
+        <input type="password" name="password" placeholder="Пароль" required>
+        <button>Войти</button>
+    </form>
+    <a href="/register">Регистрация</a>
+    <div th:if="${error}" style="color:red; margin-top:10px;" th:text="${error}"></div>
+</div>
+</body>
+</html>

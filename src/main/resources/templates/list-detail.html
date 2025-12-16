@@ -1,0 +1,84 @@
+<!-- src/main/resources/templates/list-detail.html -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список задач</title>
+    <style>
+        body { font-family: Arial; max-width: 1000px; margin: 40px auto; }
+        .top { display: flex; justify-content: space-between; align-items: center; }
+        .right-buttons { display: flex; gap: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        td, th { border: 1px solid #ccc; padding: 10px; vertical-align: top; }
+        button { padding: 7px 12px; }
+        .info {
+            background: #e3f2fd;
+            padding: 12px;
+            border-left: 4px solid #2196f3;
+            margin: 15px 0;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+<div class="top">
+    <h2 th:text="${list.title + ' — задачи'}">Список — задачи</h2>
+    <div class="right-buttons">
+        <a th:if="${list.owner.id == currentUser.id}" th:href="@{/lists/{listId}/create-task(listId=${list.id})}">
+            <button>Добавить задачу</button>
+        </a>
+        <a href="/lists"><button>← Назад</button></a>
+    </div>
+</div>
+
+<div th:if="${list.owner.id != currentUser.id}" class="info">
+    Этот список вам доступен только для просмотра. Изменения возможны только у владельца.
+</div>
+
+<!-- Форма расшаривания — только для владельца -->
+<div th:if="${list.owner.id == currentUser.id}" class="top" style="margin-top: 20px;">
+    <h3>Поделиться списком</h3>
+    <form th:action="@{/lists/{listId}/share(listId=${list.id})}" method="post">
+        <select name="username" required>
+            <option value="">-- Выберите пользователя --</option>
+            <option th:each="u : ${allUsers}"
+                    th:value="${u.username}"
+                    th:text="${u.username}"
+                    th:if="${u.id != list.owner.id}">
+            </option>
+        </select>
+        <button type="submit">Поделиться</button>
+    </form>
+</div>
+
+<table>
+    <tr>
+        <th>✔</th>
+        <th>Название</th>
+        <th>Дедлайн</th>
+        <th>Приоритет</th>
+        <th th:if="${list.owner.id == currentUser.id}">Действия</th>
+    </tr>
+    <tr th:each="task : ${sortedChildren}">
+        <td>
+            <th:block th:if="${list.owner.id == currentUser.id}">
+                <form th:action="@{/lists/{id}/toggle(id=${task.id})}" method="post" style="display:inline;">
+                    <input type="checkbox" name="completed" th:checked="${task.completed}" onchange="this.form.submit()">
+                </form>
+            </th:block>
+            <th:block th:unless="${list.owner.id == currentUser.id}">
+                <input type="checkbox" disabled th:checked="${task.completed}">
+            </th:block>
+        </td>
+        <td th:text="${task.title}"></td>
+        <td th:text="${task.deadline != null ? #temporals.format(task.deadline, 'dd.MM.yyyy') : '—'}"></td>
+        <td th:text="${task.priority.displayName}"></td>
+        <td th:if="${list.owner.id == currentUser.id}">
+            <form th:action="@{/lists/{id}/delete(id=${task.id})}" method="post" style="display:inline;">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

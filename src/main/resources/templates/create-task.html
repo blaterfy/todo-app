@@ -1,0 +1,45 @@
+<!-- src/main/resources/templates/create-task.html -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавить задачу</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, button { width: 100%; padding: 8px; margin-top: 5px; }
+        .actions { text-align: right; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<h2>Добавить задачу в «<span th:text="${list.title}"></span>»</h2>
+
+<form th:action="@{/lists/{listId}/create-task(listId=${list.id})}" method="post">
+    <div class="form-group">
+        <label for="title">Название задачи *</label>
+        <input type="text" id="title" name="title" required>
+    </div>
+
+    <div class="form-group">
+        <label for="deadline">Дедлайн (необязательно)</label>
+        <input type="date" id="deadline" name="deadline">
+    </div>
+
+    <div class="form-group">
+        <label for="priority">Приоритет</label>
+        <select id="priority" name="priority" required>
+            <option th:each="p : ${priorities}"
+                    th:value="${p}"
+                    th:text="${p.displayName}">
+            </option>
+        </select>
+    </div>
+
+    <div class="actions">
+        <a href="#" onclick="history.back(); return false;"><button type="button">Отмена</button></a>
+        <button type="submit">Создать задачу</button>
+    </div>
+</form>
+</body>
+</html>
